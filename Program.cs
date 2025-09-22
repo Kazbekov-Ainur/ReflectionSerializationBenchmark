@@ -1,89 +1,80 @@
 ﻿using System.Diagnostics;
 using Newtonsoft.Json;
 
-class Program
+namespace ReflectionHomework
 {
-    static void Main(string[] args)
+    class Program
     {
-        // Тестирование сериализации
-        TestSerialization();
-
-        // Тестирование десериализации
-        TestDeserialization();
-
-        // Сравнение с JSON сериализацией
-        CompareWithJson();
-
-        Console.WriteLine("Нажмите любую клавишу для выхода...");
-        Console.ReadKey();
-    }
-
-    static void TestSerialization()
-    {
-        Console.WriteLine("=== ТЕСТ СЕРИАЛИЗАЦИИ ===");
-
-        var obj = F.Get();
-        int iterations = 100000;
-
-        // Замер времени сериализации
-        var stopwatch = Stopwatch.StartNew();
-        for (int i = 0; i < iterations; i++)
+        static void Main(string[] args)
         {
-            CsvSerializer.Serialize(obj);
+            Console.WriteLine("=== Рефлексия и её применение ===\n");
+
+            const int iterations = 100000;
+            var obj = F.Get();
+
+            // Замер времени сериализации Reflection CSV
+            var swReflectionSerialize = Stopwatch.StartNew();
+            for (int i = 0; i < iterations; i++)
+            {
+                CsvSerializer.Serialize(obj);
+            }
+            swReflectionSerialize.Stop();
+
+            // Замер времени десериализации Reflection CSV
+            string csvString = CsvSerializer.Serialize(obj);
+            var swReflectionDeserialize = Stopwatch.StartNew();
+            for (int i = 0; i < iterations; i++)
+            {
+                CsvSerializer.Deserialize<F>(csvString);
+            }
+            swReflectionDeserialize.Stop();
+
+            // Замер времени сериализации Newtonsoft.Json
+            var swJsonSerialize = Stopwatch.StartNew();
+            for (int i = 0; i < iterations; i++)
+            {
+                JsonConvert.SerializeObject(obj);
+            }
+            swJsonSerialize.Stop();
+
+            // Замер времени десериализации Newtonsoft.Json
+            string jsonString = JsonConvert.SerializeObject(obj);
+            var swJsonDeserialize = Stopwatch.StartNew();
+            for (int i = 0; i < iterations; i++)
+            {
+                JsonConvert.DeserializeObject<F>(jsonString);
+            }
+            swJsonDeserialize.Stop();
+
+            // Замер времени ВЫВОДА В КОНСОЛЬ
+            var swConsole = Stopwatch.StartNew();
+            for (int i = 0; i < iterations; i++)
+            {
+                Console.Write("\r");
+            }
+            swConsole.Stop();
+
+            Console.WriteLine("\n=== ОТЧЕТ ПО ЗАДАНИЮ ===\n");
+
+            Console.WriteLine("Сериализуемый класс: class F { int i1, i2, i3, i4, i5;}\n");
+
+            Console.WriteLine("код сериализации-десериализации: Реализован в классе CsvSerializer с использованием Reflection\n");
+
+            Console.WriteLine($"количество замеров: {iterations} итераций\n");
+
+            Console.WriteLine("мой рефлекшен:");
+            Console.WriteLine($"Время на сериализацию = {swReflectionSerialize.ElapsedMilliseconds} мс");
+            Console.WriteLine($"Время на десериализацию = {swReflectionDeserialize.ElapsedMilliseconds} мс\n");
+
+            Console.WriteLine("стандартный механизм (NewtonsoftJson):");
+            Console.WriteLine($"Время на сериализацию = {swJsonSerialize.ElapsedMilliseconds} мс");
+            Console.WriteLine($"Время на десериализацию = {swJsonDeserialize.ElapsedMilliseconds} мс\n");
+
+            Console.WriteLine($"Дополнительно: Время на вывод в консоль ({iterations} итераций) = {swConsole.ElapsedMilliseconds} мс\n");
+
+            Console.WriteLine("Нажмите любую клавишу для выхода...");
+            Console.ReadKey();
         }
-        stopwatch.Stop();
-
-        string csv = CsvSerializer.Serialize(obj);
-        Console.WriteLine($"Сериализованная строка: {csv}");
-        Console.WriteLine($"Время на сериализацию ({iterations} итераций): {stopwatch.ElapsedMilliseconds} мс");
-    }
-
-    static void TestDeserialization()
-    {
-        Console.WriteLine("\n=== ТЕСТ ДЕСЕРИАЛИЗАЦИИ ===");
-
-        string csv = "1,2,3,4,5";
-        int iterations = 100000;
-
-        // Замер времени десериализации
-        var stopwatch = Stopwatch.StartNew();
-        for (int i = 0; i < iterations; i++)
-        {
-            CsvSerializer.Deserialize<F>(csv);
-        }
-        stopwatch.Stop();
-
-        var obj = CsvSerializer.Deserialize<F>(csv);
-        Console.WriteLine($"Десериализованный объект: i1={obj.i1}, i2={obj.i2}, i3={obj.i3}, i4={obj.i4}, i5={obj.i5}");
-        Console.WriteLine($"Время на десериализацию ({iterations} итераций): {stopwatch.ElapsedMilliseconds} мс");
-    }
-
-    static void CompareWithJson()
-    {
-        Console.WriteLine("\n=== СРАВНЕНИЕ С JSON СЕРИАЛИЗАЦИЕЙ ===");
-
-        var obj = F.Get();
-        int iterations = 100000;
-
-        // Замер времени CSV сериализации
-        var csvStopwatch = Stopwatch.StartNew();
-        for (int i = 0; i < iterations; i++)
-        {
-            CsvSerializer.Serialize(obj);
-        }
-        csvStopwatch.Stop();
-
-        // Замер времени JSON сериализации
-        var jsonStopwatch = Stopwatch.StartNew();
-        for (int i = 0; i < iterations; i++)
-        {
-            JsonConvert.SerializeObject(obj);
-        }
-        jsonStopwatch.Stop();
-
-        Console.WriteLine($"CSV сериализация ({iterations} итераций): {csvStopwatch.ElapsedMilliseconds} мс");
-        Console.WriteLine($"JSON сериализация ({iterations} итераций): {jsonStopwatch.ElapsedMilliseconds} мс");
-        Console.WriteLine($"Разница: {jsonStopwatch.ElapsedMilliseconds - csvStopwatch.ElapsedMilliseconds} мс");
     }
 }
 
